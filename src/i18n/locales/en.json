@@ -1,0 +1,120 @@
+{
+  "brand": {
+    "tagline": "Local city digital directory & marketplace",
+    "noOnlinePayments": "No online payments · Direct contact with stores"
+  },
+  "nav": {
+    "directory": "Directory",
+    "storeAdmin": "Store Portal",
+    "platformAdmin": "Platform Admin"
+  },
+  "common": {
+    "city": "City",
+    "language": "Language",
+    "allCategories": "All categories",
+    "searchPlaceholder": "Search store, service, or item...",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "contactOnlyNote": "For orders and inquiries, contact via phone or WhatsApp",
+    "openHours": "Working hours",
+    "address": "Address",
+    "currencyAmd": "AMD",
+    "perMonth": "/month",
+    "backToDirectory": "Back to directory",
+    "supabaseConnected": "Supabase configured",
+    "supabaseDemoMode": "Phase 1 local mode (awaiting Supabase keys)"
+  },
+  "categories": {
+    "title": "Categories & Layouts",
+    "subtitle": "9 specialized category layouts tailored for local businesses",
+    "items": {
+      "restaurants": {
+        "name": "Restaurants",
+        "description": "Menus, portions, preparation times, and phone ordering"
+      },
+      "groceries": {
+        "name": "Grocery Stores",
+        "description": "Daily essentials, weight/units, and quick phone contact"
+      },
+      "flower_shops": {
+        "name": "Flower Shops",
+        "description": "Bouquets, arrangements, and WhatsApp orders"
+      },
+      "optics": {
+        "name": "Optics",
+        "description": "Frames, lenses, vision checks, and consultations"
+      },
+      "pharmacies": {
+        "name": "Pharmacies",
+        "description": "Medicines, care products, and availability inquiries"
+      },
+      "auto_service": {
+        "name": "Auto Service",
+        "description": "Repairs, diagnostics, and spare parts"
+      },
+      "clothing": {
+        "name": "Clothing",
+        "description": "Collections, sizes, colors, and local shops"
+      },
+      "medical_centers": {
+        "name": "Medical Centers",
+        "description": "Specialists, services, and appointment hours"
+      },
+      "other_services": {
+        "name": "Other Services",
+        "description": "Local technicians, household, and professional services"
+      }
+    }
+  },
+  "subscription": {
+    "planTitle": "Store Subscription",
+    "monthlyFee": "{{amount}} AMD/month",
+    "timezoneLabel": "Timezone: {{timezone}}",
+    "rules": {
+      "onboarding": "Remaining days of joining month are free; first payment due on the 1st of next month",
+      "grace": "Days 1–15: grace period (store and products remain fully visible)",
+      "restricted": "From day 16: only store name is shown (products & page locked, enforced by RLS)",
+      "hidden": "From the 1st of next month: completely hidden from directory (without deleting data)",
+      "restore": "On admin approval of overdue payment: instant restoration + payment history"
+    },
+    "badges": {
+      "active": "Active",
+      "grace_period": "Grace period (1–15)",
+      "restricted_name_only": "Name only (16+)",
+      "hidden": "Hidden"
+    },
+    "restrictedBanner": "This store page and product catalog are temporarily restricted due to subscription status.",
+    "paymentHistory": "Payment history"
+  },
+  "modules": {
+    "directory": {
+      "title": "{{city}} — Stores & Services",
+      "subtitle": "Choose a category or contact a local store directly",
+      "empty": "No stores found for this filter",
+      "storesCount": "{{count}} stores",
+      "viewStore": "View store",
+      "lockedStore": "Products and page locked"
+    },
+    "storeAdmin": {
+      "title": "Store Portal (Phase 1 Skeleton)",
+      "subtitle": "Manage your store profile, catalog items, and subscription status",
+      "sections": {
+        "profile": "Store details & contacts (Phone / WhatsApp)",
+        "catalog": "Products & services (category layout driven)",
+        "billing": "Subscription (2,000 AMD/month) & payment history"
+      }
+    },
+    "platformAdmin": {
+      "title": "Platform Admin (Phase 1 Skeleton)",
+      "subtitle": "Multi-city management, store onboarding, and overdue payment approval",
+      "sections": {
+        "cities": "Cities (multi-city architecture)",
+        "payments": "Payment confirmation & instant restoration",
+        "rls": "PostgreSQL + RLS lifecycle enforcement (Asia/Yerevan)"
+      }
+    }
+  },
+  "footer": {
+    "architectureNote": "Multi-city architecture · Phone & WhatsApp contact · PostgreSQL + RLS"
+  }
+}
