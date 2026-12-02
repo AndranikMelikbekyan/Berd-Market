@@ -114,6 +114,17 @@
       }
     }
   },
+
+  "auth": {
+  "loginTitle": "Вход в систему",
+  "loginSubtitle": "Войдите в свою учетную запись",
+  "email": "Электронная почта",
+  "password": "Пароль",
+  "loginButton": "Войти",
+  "loading": "Вход...",
+  "logout": "Выйти"
+},
+
   "footer": {
     "architectureNote": "Мультигородская архитектура · Связь по телефону и WhatsApp · PostgreSQL + RLS"
   }

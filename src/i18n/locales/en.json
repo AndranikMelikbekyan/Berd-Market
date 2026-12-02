@@ -114,6 +114,17 @@
       }
     }
   },
+
+  "auth": {
+  "loginTitle": "Sign in",
+  "loginSubtitle": "Sign in to your account",
+  "email": "Email address",
+  "password": "Password",
+  "loginButton": "Sign in",
+  "loading": "Signing in...",
+  "logout": "Sign out"
+},
+
   "footer": {
     "architectureNote": "Multi-city architecture · Phone & WhatsApp contact · PostgreSQL + RLS"
   }

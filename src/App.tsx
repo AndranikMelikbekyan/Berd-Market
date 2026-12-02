@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { getDefaultCity, INITIAL_CITIES } from '@/config/cities';
 import { AuthProvider } from '@/modules/auth/AuthContext';
+import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { RequirePlatformAdmin } from '@/modules/auth/RequirePlatformAdmin';
 import { DirectoryPage } from '@/modules/directory/pages/DirectoryPage';
 import { StoreDetailPage } from '@/modules/directory/pages/StoreDetailPage';
 import { PlatformAdminPage } from '@/modules/platform-admin/pages/PlatformAdminPage';
@@ -28,8 +30,18 @@ export function App() {
           <Routes>
             <Route path="/" element={<DirectoryPage currentCity={currentCity} />} />
             <Route path="/stores/:slug" element={<StoreDetailPage />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/store-admin" element={<StoreAdminPage />} />
-            <Route path="/platform-admin" element={<PlatformAdminPage />} />
+
+            <Route
+              path="/platform-admin"
+              element={
+                <RequirePlatformAdmin>
+                  <PlatformAdminPage />
+                </RequirePlatformAdmin>
+              }
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AppLayout>

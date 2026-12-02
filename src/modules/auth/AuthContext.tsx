@@ -7,37 +7,57 @@ import {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { getSupabaseClient } from '@/lib/supabase';
+import type { UserRole } from '@/types/domain';
 
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
+  role: UserRole | null;
   isLoading: boolean;
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signOut: () => Promise<string | null>;
+}
+
+function isUserRole(value: unknown): value is UserRole {
+  return (
+    value === 'customer' ||
+    value === 'store_owner' ||
+    value === 'platform_admin'
+  );
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   session: null,
+  role: null,
   isLoading: false,
+  signIn: async () => 'Authentication is not initialized',
+  signOut: async () => 'Authentication is not initialized',
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() => getSupabaseClient() !== null);
+  const [sessionLoading, setSessionLoading] = useState(
+    () => getSupabaseClient() !== null,
+  );
+  const [role, setRole] = useState<UserRole | null>(null);
+  const [roleLoading, setRoleLoading] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
+
     if (!supabase) {
-      setIsLoading(false);
+      setSessionLoading(false);
       return;
     }
 
     let isMounted = true;
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (isMounted) {
-        setSession(data.session);
-        setIsLoading(false);
-      }
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!isMounted) return;
+
+      setSession(error ? null : data.session);
+      setSessionLoading(false);
     });
 
     const {
@@ -52,12 +72,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    const userId = session?.user.id;
+
+    if (!supabase || !userId) {
+      setRole(null);
+      setRoleLoading(false);
+      return;
+    }
+
+    let isCurrent = true;
+
+    setRole(null);
+    setRoleLoading(true);
+
+    void supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!isCurrent) return;
+
+        setRole(!error && isUserRole(data?.role) ? data.role : null);
+        setRoleLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [session?.user.id]);
+
+  async function signIn(
+    email: string,
+    password: string,
+  ): Promise<string | null> {
+    const supabase = getSupabaseClient();
+
+    if (!supabase) return 'Supabase is not configured';
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    return error?.message ?? null;
+  }
+
+  async function signOut(): Promise<string | null> {
+    const supabase = getSupabaseClient();
+
+    if (!supabase) return 'Supabase is not configured';
+
+    const { error } = await supabase.auth.signOut();
+
+    return error?.message ?? null;
+  }
+
   return (
     <AuthContext.Provider
       value={{
         user: session?.user ?? null,
         session,
-        isLoading,
+        role,
+        isLoading: sessionLoading || roleLoading,
+        signIn,
+        signOut,
       }}
     >
       {children}

@@ -1,5 +1,7 @@
 export type Locale = 'hy' | 'ru' | 'en';
 
+export type UserRole = 'customer' | 'store_owner' | 'platform_admin';
+
 export type LocalizedText = Record<Locale, string>;
 
 export type CategoryLayoutKey =

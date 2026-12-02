@@ -1,12 +1,20 @@
-import { useMemo, useState } from 'react';
+// import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { normalizeLocale, pickLocalizedText } from '@/lib/locale';
-import { isStoreListedPublicly } from '@/lib/subscription';
+// import { isStoreListedPublicly } from '@/lib/subscription';
+import {
+  isStoreListedPublicly,
+  resolveStoreVisibility,
+} from '@/lib/subscription';
 import { CategoryGrid } from '@/modules/directory/components/CategoryGrid';
 import { StoreCard } from '@/modules/directory/components/StoreCard';
 import { PHASE1_SAMPLE_STORES } from '@/modules/directory/data/sampleStores';
-import type { CategoryLayoutKey, City } from '@/types/domain';
+
+// import type { CategoryLayoutKey, City } from '@/types/domain';
+import type { CategoryLayoutKey, City, StoreSummary } from '@/types/domain';
+import { getSupabaseClient } from '@/lib/supabase';
 
 interface DirectoryPageProps {
   currentCity: City;
@@ -17,11 +25,101 @@ export function DirectoryPage({ currentCity }: DirectoryPageProps) {
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
   const [selectedLayout, setSelectedLayout] = useState<CategoryLayoutKey | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const supabase = getSupabaseClient();
+  const [stores, setStores] = useState<StoreSummary[]>([]);
+  useEffect(() => {
+  let isMounted = true;
+
+  async function loadStores() {
+    if (!supabase) return;
+
+    const { data, error } = await supabase
+      .from('stores')
+      .select(`
+        id,
+        slug,
+        name_hy,
+        name_ru,
+        name_en,
+        joined_at,
+        paid_through_month,
+        categories!inner(layout_key),
+        store_pages(
+          phone,
+          whatsapp,
+          address_hy,
+          address_ru,
+          address_en,
+          working_hours,
+          description_hy,
+          description_ru,
+          description_en
+        )
+      `)
+      .eq('city_id', currentCity.id)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('DIRECTORY STORES ERROR:', error);
+      return;
+    }
+
+    const mappedStores: StoreSummary[] = (data ?? []).map((row: any) => {
+      const page = Array.isArray(row.store_pages)
+        ? row.store_pages[0]
+        : row.store_pages;
+
+      return {
+        id: row.id,
+        slug: row.slug,
+        citySlug: currentCity.slug,
+        categoryLayout: row.categories.layout_key as CategoryLayoutKey,
+        name: {
+          hy: row.name_hy,
+          ru: row.name_ru,
+          en: row.name_en,
+        },
+        shortDescription: page ? {
+          hy: page.description_hy ?? '',
+          ru: page.description_ru ?? '',
+          en: page.description_en ?? '',
+        } : undefined,
+        address: page ? {
+          hy: page.address_hy ?? '',
+          ru: page.address_ru ?? '',
+          en: page.address_en ?? '',
+        } : undefined,
+        workingHours: page?.working_hours ?? undefined,
+        contact: {
+          phone: page?.phone ?? '',
+          whatsapp: page?.whatsapp ?? undefined,
+        },
+        visibilityState: resolveStoreVisibility(
+          row.joined_at,
+          row.paid_through_month,
+        ),
+        joinedAtIso: row.joined_at,
+        paidThroughMonth: row.paid_through_month,
+      };
+    });
+
+    if (isMounted) {
+      setStores(mappedStores);
+    }
+  }
+
+  void loadStores();
+
+  return () => {
+    isMounted = false;
+  };
+}, [currentCity.id, currentCity.slug, supabase]);
 
   const visibleStores = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return PHASE1_SAMPLE_STORES.filter((store) => {
+    // return stores.filter((store) => {
+    return [...PHASE1_SAMPLE_STORES, ...stores].filter((store) => {
       if (store.citySlug !== currentCity.slug) return false;
       if (!isStoreListedPublicly(store.visibilityState)) return false;
       if (selectedLayout !== 'all' && store.categoryLayout !== selectedLayout) {
@@ -33,7 +131,7 @@ export function DirectoryPage({ currentCity }: DirectoryPageProps) {
       const localizedDesc = pickLocalizedText(store.shortDescription, locale).toLowerCase();
       return localizedName.includes(query) || localizedDesc.includes(query);
     });
-  }, [currentCity.slug, locale, searchQuery, selectedLayout]);
+  }, [currentCity.slug, locale, searchQuery, selectedLayout, stores]);
 
   return (
     <div className="space-y-8">

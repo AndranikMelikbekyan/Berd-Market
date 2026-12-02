@@ -114,6 +114,17 @@
       }
     }
   },
+
+"auth": {
+  "loginTitle": "Մուտք համակարգ",
+  "loginSubtitle": "Մուտք գործիր քո հաշիվ",
+  "email": "Էլեկտրոնային հասցե",
+  "password": "Գաղտնաբառ",
+  "loginButton": "Մուտք գործել",
+  "loading": "Մուտք...",
+  "logout": "Դուրս գալ"
+},
+
   "footer": {
     "architectureNote": "Բազմաքաղաք ճարտարապետություն · Հեռախոս և WhatsApp կապ · PostgreSQL + RLS"
   }
