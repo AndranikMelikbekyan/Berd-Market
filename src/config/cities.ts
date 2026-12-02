@@ -8,7 +8,8 @@ import type { City } from '@/types/domain';
  */
 export const INITIAL_CITIES: readonly City[] = [
   {
-    id: 'city-berd',
+    // id: 'city-berd',
+    id: '003cf241-aa86-4a0b-9d23-99c2ffead10f',
     slug: 'berd',
     name: {
       hy: 'Բերդ',
