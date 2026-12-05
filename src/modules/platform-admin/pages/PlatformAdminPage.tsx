@@ -73,6 +73,14 @@ const slugify = (value: string) =>
 const translations = {
   hy: {
     heading: 'Նոր խանութ ավելացնել',
+        storesHeading: 'Խանութների կառավարում',
+    storeActive: 'Ակտիվ',
+    storeInactive: 'Ապաակտիվ',
+    activate: 'Ակտիվացնել',
+    deactivate: 'Ապաակտիվացնել',
+    delete: 'Ջնջել',
+    confirmDelete: 'Վստա՞հ ես, որ ցանկանում ես ընդմիշտ ջնջել այս խանութը։',
+    noStores: 'Խանութներ չկան։',
     nameHy: 'Անունը հայերեն',
     nameRu: 'Անունը ռուսերեն',
     nameEn: 'Անունը անգլերեն',
@@ -102,6 +110,14 @@ const translations = {
   },
   ru: {
     heading: 'Добавить магазин',
+        storesHeading: 'Управление магазинами',
+    storeActive: 'Активен',
+    storeInactive: 'Неактивен',
+    activate: 'Активировать',
+    deactivate: 'Деактивировать',
+    delete: 'Удалить',
+    confirmDelete: 'Вы уверены, что хотите удалить этот магазин навсегда?',
+    noStores: 'Магазинов нет.',
     nameHy: 'Название на армянском',
     nameRu: 'Название на русском',
     nameEn: 'Название на английском',
@@ -131,6 +147,14 @@ const translations = {
   },
   en: {
     heading: 'Add a new store',
+        storesHeading: 'Store management',
+    storeActive: 'Active',
+    storeInactive: 'Inactive',
+    activate: 'Activate',
+    deactivate: 'Deactivate',
+    delete: 'Delete',
+    confirmDelete: 'Are you sure you want to permanently delete this store?',
+    noStores: 'No stores found.',
     nameHy: 'Name in Armenian',
     nameRu: 'Name in Russian',
     nameEn: 'Name in English',
@@ -168,6 +192,41 @@ export function PlatformAdminPage() {
   const [cities, setCities] = useState<City[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
+  type ManagedStore = {
+  id: string;
+  name_hy: string;
+  name_ru: string;
+  name_en: string;
+  slug: string;
+  is_active: boolean;
+};
+
+const [stores, setStores] = useState<ManagedStore[]>([]);
+const [storesLoading, setStoresLoading] = useState(false);
+async function loadStores() {
+  setStoresLoading(true);
+
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+  setStores([]);
+  setStoresLoading(false);
+  return;
+}
+
+  const { data, error } = await supabase
+    .from('stores')
+    .select('id, name_hy, name_ru, name_en, slug, is_active')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Խանութների բեռնման սխալ:', error);
+    setStores([]);
+  } else {
+    setStores(data ?? []);
+  }
+
+  setStoresLoading(false);
+}
 
   const [form, setForm] = useState<StoreForm>(emptyForm);
   const [loading, setLoading] = useState(true);
@@ -176,6 +235,7 @@ export function PlatformAdminPage() {
   const [success, setSuccess] = useState('');
 
   useEffect(() => {
+    void loadStores();
     let cancelled = false;
 
     async function loadData() {
@@ -232,7 +292,7 @@ export function PlatformAdminPage() {
           ...current,
           city_id: current.city_id || cityRows[0]?.id || '',
           category_id: current.category_id || categoryRows[0]?.id || '',
-          owner_id: current.owner_id || ownerRows[0]?.id || '',
+          // owner_id: current.owner_id || ownerRows[0]?.id || '',
 
         }));
       }
@@ -330,11 +390,11 @@ export function PlatformAdminPage() {
 
       setSuccess(labels.success);
       setForm((current) => ({
-        ...emptyForm,
-        city_id: current.city_id,
-        category_id: current.category_id,
-        owner_id: current.owner_id,
-      }));
+  ...emptyForm,
+  city_id: current.city_id,
+  category_id: current.category_id,
+  owner_id: '',
+}));
     } catch (caughtError) {
       const message =
         caughtError instanceof Error ? caughtError.message : labels.saveError;
@@ -377,6 +437,109 @@ export function PlatformAdminPage() {
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
         <div className="mb-6 flex items-center gap-3">
           <PlusCircle className="h-6 w-6 text-blue-600" />
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+        <h2 className="mb-5 text-lg font-semibold text-slate-900">
+          {labels.storesHeading}
+        </h2>
+
+        {storesLoading ? (
+          <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
+            <RefreshCw className="h-4 w-4 animate-spin" />
+            {labels.loading}
+          </div>
+        ) : stores.length === 0 ? (
+          <p className="py-4 text-sm text-slate-500">
+            {labels.noStores}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {stores.map((store) => (
+              <div
+                key={store.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+              >
+                <div>
+                  <p className="font-semibold text-slate-900">
+                    {locale === 'ru'
+                      ? store.name_ru
+                      : locale === 'en'
+                        ? store.name_en
+                        : store.name_hy}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    /{store.slug}
+                  </p>
+                  <span
+                    className={`mt-2 inline-block rounded-full px-2 py-1 text-xs ${
+                      store.is_active
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {store.is_active
+                      ? labels.storeActive
+                      : labels.storeInactive}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const supabase = getSupabaseClient();
+                      if (!supabase) return;
+
+                      const { error } = await supabase
+                        .from('stores')
+                        .update({ is_active: !store.is_active })
+                        .eq('id', store.id);
+
+                      if (error) {
+                        console.error(error);
+                        alert(error.message);
+                        return;
+                      }
+
+                      await loadStores();
+                    }}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50"
+                  >
+                    {store.is_active
+                      ? labels.deactivate
+                      : labels.activate}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(labels.confirmDelete)) return;
+
+                      const supabase = getSupabaseClient();
+                      if (!supabase) return;
+
+                      const { error } = await supabase
+                        .from('stores')
+                        .delete()
+                        .eq('id', store.id);
+
+                      if (error) {
+                        console.error(error);
+                        alert(error.message);
+                        return;
+                      }
+
+                      await loadStores();
+                    }}
+                    className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700"
+                  >
+                    {labels.delete}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
           <h2 className="text-lg font-semibold text-slate-900">
             {labels.heading}
           </h2>

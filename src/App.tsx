@@ -9,6 +9,11 @@ import { StoreDetailPage } from '@/modules/directory/pages/StoreDetailPage';
 import { PlatformAdminPage } from '@/modules/platform-admin/pages/PlatformAdminPage';
 import { StoreAdminPage } from '@/modules/store-admin/pages/StoreAdminPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
+import { RequireStoreOwner } from '@/modules/auth/RequireStoreOwner';
+import { MyPage } from '@/modules/my-page/pages/MyPage';
+import { RequireAnalyticsAccess } from '@/modules/auth/RequireAnalyticsAccess';
+import { AnalyticsPage } from '@/modules/analytics/pages/AnalyticsPage';
+
 
 export function App() {
   const [selectedCitySlug, setSelectedCitySlug] = useState<string>(
@@ -32,7 +37,22 @@ export function App() {
             <Route path="/stores/:slug" element={<StoreDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/store-admin" element={<StoreAdminPage />} />
-
+            <Route
+  path="/my-page"
+  element={
+    <RequireStoreOwner>
+      <MyPage />
+    </RequireStoreOwner>
+  }
+/>
+<Route
+  path="/analytics"
+  element={
+    <RequireAnalyticsAccess>
+      <AnalyticsPage />
+    </RequireAnalyticsAccess>
+  }
+/>
             <Route
               path="/platform-admin"
               element={

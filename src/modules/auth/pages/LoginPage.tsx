@@ -1,18 +1,28 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '@/modules/auth/AuthContext';
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { signIn } = useAuth();
+const { signIn, user, role, isLoading } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  useEffect(() => {
+  if (isLoading || !user || !role) return;
+
+  if (role === 'platform_admin') {
+    navigate('/platform-admin', { replace: true });
+  } else if (role === 'store_owner') {
+    navigate('/store-admin', { replace: true });
+  } else {
+    navigate('/', { replace: true });
+  }
+}, [isLoading, user, role, navigate]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,7 +38,7 @@ export function LoginPage() {
       return;
     }
 
-    navigate('/platform-admin', { replace: true });
+navigate('/login', { replace: true });
   }
 
   return (

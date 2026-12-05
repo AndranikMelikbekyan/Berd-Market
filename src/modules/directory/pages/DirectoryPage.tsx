@@ -57,7 +57,8 @@ export function DirectoryPage({ currentCity }: DirectoryPageProps) {
         )
       `)
       .eq('city_id', currentCity.id)
-      .order('created_at', { ascending: false });
+.eq('is_active', true)
+.order('created_at', { ascending: false });
 
     if (error) {
       console.error('DIRECTORY STORES ERROR:', error);
@@ -102,6 +103,18 @@ export function DirectoryPage({ currentCity }: DirectoryPageProps) {
         paidThroughMonth: row.paid_through_month,
       };
     });
+
+console.log('CURRENT CITY ID:', currentCity.id);
+console.log('LOADED STORES:', mappedStores);
+console.log(
+  'VISIBLE STATUS:',
+  mappedStores.map((store) => ({
+    name: store.name.hy,
+    city: store.citySlug,
+    visibility: store.visibilityState,
+    listed: isStoreListedPublicly(store.visibilityState),
+  })),
+);
 
     if (isMounted) {
       setStores(mappedStores);

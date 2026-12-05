@@ -71,6 +71,18 @@ export function AppLayout({
               {t('nav.directory')}
             </NavLink>
 
+            {role === 'store_owner' && (
+  <NavLink to="/my-page" className={navLinkClass}>
+    Իմ էջը
+  </NavLink>
+)}
+
+{(role === 'store_owner' || role === 'platform_admin') && (
+  <NavLink to="/analytics" className={navLinkClass}>
+    Վիճակագրություն
+  </NavLink>
+)}
+
             {(role === 'store_owner' || role === 'platform_admin') && (
               <NavLink to="/store-admin" className={navLinkClass}>
                 {t('nav.storeAdmin')}
