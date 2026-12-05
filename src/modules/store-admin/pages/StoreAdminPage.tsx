@@ -114,12 +114,14 @@ const [productUpdating, setProductUpdating] = useState(false);
     };
   }, [supabase]);
 
-    useEffect(() => {
+    
+  useEffect(() => {
     let isMounted = true;
 
     async function loadCategories() {
       if (!supabase || !selectedStoreId) {
         setStoreCategories([]);
+        setCategoriesLoading(false);
         return;
       }
 
@@ -146,12 +148,18 @@ const [productUpdating, setProductUpdating] = useState(false);
 
     void loadCategories();
 
-      useEffect(() => {
+    return () => {
+      isMounted = false;
+    };
+  }, [supabase, selectedStoreId]);
+
+  useEffect(() => {
     let isMounted = true;
 
     async function loadProducts() {
       if (!supabase || !selectedStoreId) {
         setProducts([]);
+        setProductsLoading(false);
         return;
       }
 
@@ -185,10 +193,10 @@ const [productUpdating, setProductUpdating] = useState(false);
     };
   }, [supabase, selectedStoreId]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [supabase, selectedStoreId]);
+
+   
+    // async function loadCategories() {
+     
 
   return (
     <div className="space-y-6">
